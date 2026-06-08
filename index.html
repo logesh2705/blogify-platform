@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexBlog | Cyber Editorial Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="blog-header">
+        <div class="logo" onclick="navigateToFeed()">Nex<span>Blog</span></div>
+        <div class="nav-controls">
+            <button id="write-post-btn" onclick="openWriteModal(true)" class="btn primary hide">+ Write Post</button>
+            <div id="user-profile" class="user-profile hide">
+                <span id="username-display"></span>
+                <button onclick="handleLogout()" class="btn outline sm">Logout</button>
+            </div>
+            <button id="login-trigger-btn" onclick="openAuthModal(true)" class="btn outline">Sign In</button>
+        </div>
+    </header>
+
+    <!-- MAIN APP WRAPPER -->
+    <main class="blog-container">
+
+        <!-- VIEW A: BLOG FEED -->
+        <section id="view-feed" class="view-panel">
+            <div class="feed-hero">
+                <h1>Stories & Tech Insights</h1>
+                <p>Welcome to NexBlog. Explore the future of computing, software engineering, and artificial intelligence.</p>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="feed-controls">
+                <div class="search-box">
+                    <input type="text" id="feed-search" placeholder="Search articles..." oninput="renderFeed()">
+                </div>
+                <div class="category-filters">
+                    <button class="filter-tag active" onclick="filterCategory('all', this)">All</button>
+                    <button class="filter-tag" onclick="filterCategory('Tech', this)">Technology</button>
+                    <button class="filter-tag" onclick="filterCategory('Coding', this)">Coding</button>
+                    <button class="filter-tag" onclick="filterCategory('Design', this)">Design</button>
+                </div>
+            </div>
+
+            <!-- Blog Posts Grid -->
+            <div class="posts-grid" id="posts-container">
+                <!-- Dynamically populated cards -->
+            </div>
+        </section>
+
+        <!-- VIEW B: SINGLE POST VIEW -->
+        <section id="view-post" class="view-panel hide">
+            <button onclick="navigateToFeed()" class="back-btn">← Back to Articles</button>
+            
+            <article class="full-post">
+                <header class="post-header">
+                    <span id="post-detail-category" class="post-category">Category</span>
+                    <h1 id="post-detail-title">Post Title</h1>
+                    <div class="post-meta">
+                        <span class="post-meta-avatar" id="post-avatar">A</span>
+                        <div>
+                            <span id="post-detail-author" class="post-author">Author Name</span>
+                            <span id="post-detail-date" class="post-date">Date Published</span>
+                        </div>
+                    </div>
+                    <!-- Edit/Delete controls for author -->
+                    <div id="post-author-controls" class="author-controls hide">
+                        <button onclick="editCurrentPost()" class="btn sm outline">Edit Post</button>
+                        <button onclick="deleteCurrentPost()" class="btn sm danger">Delete Post</button>
+                    </div>
+                </header>
+
+                <div id="post-detail-content" class="post-content">
+                    <!-- HTML body contents -->
+                </div>
+            </article>
+
+            <!-- Comments Section -->
+            <section class="comments-section">
+                <h3>Comments (<span id="comments-count">0</span>)</h3>
+                
+                <!-- Comments Input -->
+                <div id="comment-form-container">
+                    <!-- Prompt or Input rendered here -->
+                </div>
+
+                <!-- Comments List -->
+                <div class="comments-list" id="comments-container">
+                    <!-- Comments dynamic list -->
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <!-- AUTHENTICATION MODAL -->
+    <div id="auth-modal" class="modal-overlay hide">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Welcome back</h3>
+                <span onclick="openAuthModal(false)" class="close-modal">&times;</span>
+            </div>
+            
+            <!-- Login -->
+            <form id="login-form" onsubmit="event.preventDefault(); handleLogin();" class="auth-form">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" required placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required placeholder="Enter password">
+                </div>
+                <button type="submit" class="btn primary w-100">Log In</button>
+                <p class="auth-toggle">New to NexBlog? <span onclick="toggleAuthMode(true)">Create account</span></p>
+            </form>
+
+            <!-- Signup -->
+            <form id="signup-form" onsubmit="event.preventDefault(); handleSignup();" class="auth-form hide">
+                <div class="form-group">
+                    <label for="signup-username">Username</label>
+                    <input type="text" id="signup-username" required placeholder="Choose username">
+                </div>
+                <div class="form-group">
+                    <label for="signup-password">Password</label>
+                    <input type="password" id="signup-password" required placeholder="Choose password">
+                </div>
+                <button type="submit" class="btn primary w-100">Register</button>
+                <p class="auth-toggle">Already have an account? <span onclick="toggleAuthMode(false)">Log in</span></p>
+            </form>
+            <div id="auth-message" class="message-banner"></div>
+        </div>
+    </div>
+
+    <!-- WRITE / EDIT POST MODAL -->
+    <div id="write-modal" class="modal-overlay hide">
+        <div class="modal-card max-w-600">
+            <div class="modal-header">
+                <h3 id="write-modal-title">Write New Article</h3>
+                <span onclick="openWriteModal(false)" class="close-modal">&times;</span>
+            </div>
+            <form id="write-form" onsubmit="event.preventDefault(); handlePostSubmit();">
+                <input type="hidden" id="edit-post-id">
+                <div class="form-group">
+                    <label for="post-title">Article Title</label>
+                    <input type="text" id="post-title" required placeholder="Catchy title..." maxlength="80">
+                </div>
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="post-category">Category</label>
+                        <select id="post-category">
+                            <option value="Tech">Technology</option>
+                            <option value="Coding">Coding</option>
+                            <option value="Design">Design</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="post-excerpt">Short Excerpt</label>
+                    <input type="text" id="post-excerpt" required placeholder="One sentence summarizing the article..." maxlength="150">
+                </div>
+                <div class="form-group">
+                    <label for="post-content">Body Content (HTML or Plain Text)</label>
+                    <textarea id="post-content" required rows="10" placeholder="Start writing your thoughts..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="openWriteModal(false)" class="btn outline">Cancel</button>
+                    <button type="submit" class="btn primary">Publish Article</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
